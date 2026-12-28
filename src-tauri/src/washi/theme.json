@@ -1,0 +1,24 @@
+{
+  "colorSchemes": {
+    "light": {
+      "palette": {
+        "primary": { "main": "#b5321f" },
+        "secondary": { "main": "#1c1b19" },
+        "background": { "default": "#f1eee6", "paper": "#f1eee6" },
+        "text": { "primary": "#1c1b19", "secondary": "#54504a" },
+        "divider": "#c9c3b4"
+      }
+    },
+    "dark": {
+      "palette": {
+        "primary": { "main": "#e56a52" },
+        "secondary": { "main": "#ece7da" },
+        "background": { "default": "#1c1b19", "paper": "#1c1b19" },
+        "text": { "primary": "#ece7da", "secondary": "#a9a294" },
+        "divider": "#45423b"
+      }
+    }
+  },
+  "typography": { "fontFamily": "'Kakurega Gothic', 'Yu Gothic UI', sans-serif" },
+  "shape": { "borderRadius": 0 }
+}

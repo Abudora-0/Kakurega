@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kakurega</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg hidden>
+      <symbol id="i-sync" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 12-4l2 2M19 13a7 7 0 0 1-12 4l-2-2M19 4v5h-5M5 20v-5h5" /></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10.5 17.5h3" /></symbol>
+      <symbol id="i-sources" viewBox="0 0 24 24"><path d="M4 8h5a2.5 2.5 0 1 1 5 0h4v4a2.5 2.5 0 1 1 0 5v3H4v-5a2.5 2.5 0 1 0 0-4z" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 15.5A8 8 0 0 1 8.5 5a8 8 0 1 0 10.5 10.5z" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></symbol>
+      <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></symbol>
+      <symbol id="i-setup" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></symbol>
+    </svg>
+
+    <div id="app">
+      <div class="hotzone"></div>
+      <nav class="rail" aria-label="Kakurega">
+        <img src="seal.svg" alt="Kakurega" width="48" height="48" />
+        <button type="button" id="open-profiles" class="profile" title="Profiles">
+          <span id="profile-name">Main</span>
+        </button>
+        <p class="vertical" lang="ja" aria-hidden="true">隠れ家</p>
+        <p id="state" role="status"><span id="state-word">Starting</span></p>
+        <button type="button" id="sync-now" class="tool primary"><svg><use href="#i-sync" /></svg>Sync</button>
+        <button type="button" id="open-phone" class="tool"><svg><use href="#i-phone" /></svg>Phone</button>
+        <button type="button" id="open-sources" class="tool"><svg><use href="#i-sources" /></svg>Sources</button>
+        <button type="button" id="day-night" class="tool"><svg><use id="day-night-icon" href="#i-moon" /></svg><span id="day-night-word">Night</span></button>
+        <button type="button" id="full-screen" class="tool"><svg><use href="#i-full" /></svg><span id="full-word">Full</span></button>
+        <button type="button" id="lock-now" class="tool" hidden><svg><use href="#i-lock" /></svg>Lock</button>
+        <button type="button" id="open-settings" class="tool"><svg><use href="#i-setup" /></svg>Setup</button>
+      </nav>
+
+      <main>
+        <div id="banner" role="status" hidden>
+          <p id="banner-text"></p>
+          <button type="button" id="banner-action" hidden></button>
+          <button type="button" id="banner-close" class="quiet">Later</button>
+        </div>
+
+        <section id="resume" aria-label="Continue reading" hidden>
+          <img id="resume-cover" alt="" />
+          <div class="what">
+            <p><strong id="resume-title"></strong> <span id="resume-detail"></span></p>
+            <div class="bar" id="resume-bar"><i></i></div>
+          </div>
+          <button type="button" id="resume-open" class="seal"><svg><use href="#i-play" /></svg>Continue reading</button>
+        </section>
+
+        <div class="stage">
+          <iframe id="reader" title="Suwayomi" allow="fullscreen" hidden></iframe>
+          <div id="boot" class="screen">
+            <img src="seal.svg" alt="" width="96" height="96" />
+            <p class="title" id="boot-text" role="status">Opening your hideout</p>
+            <div class="progress" id="boot-progress"></div>
+          </div>
+
+          <aside id="phone-panel" class="panel" aria-labelledby="phone-title" hidden>
+            <div class="panel-head">
+              <h2 id="phone-title">Sync your phone</h2>
+              <button type="button" data-close class="quiet">Close</button>
+            </div>
+            <p>Keep Kakurega open and stay on the same Wi-Fi. In <span class="phone-app"></span> open Data and storage, then tap Sync now.</p>
+            <div class="card">
+              <p class="muted">Sync server address</p>
+              <p class="address" id="phone-address"></p>
+            </div>
+            <p class="warning" id="phone-warning" hidden></p>
+            <button type="button" id="address-saved">I put this on my phone</button>
+            <div class="stamp-line">
+              <span class="stamp" id="phone-stamp" lang="ja" aria-hidden="true" hidden>済</span>
+              <p id="phone-last"></p>
+            </div>
+
+            <form id="key-form">
+              <h3>Sync key for <span class="profile-label"></span></h3>
+              <p class="muted">Open SyncYomi, make one API key for each profile, and put the same key here and on the phone.</p>
+              <label>API key <input type="password" name="key" autocomplete="off" spellcheck="false" /></label>
+              <button type="submit" class="solid">Save key</button>
+              <button type="button" id="open-syncyomi">Open SyncYomi here</button>
+              <p id="key-note" role="status"></p>
+            </form>
+            <p class="muted">Tip: turn on automatic sync in <span class="phone-app"></span>'s sync settings and it syncs by itself when you open it.</p>
+          </aside>
+
+          <aside id="sources-panel" class="panel" aria-labelledby="sources-title" hidden>
+            <div class="panel-head">
+              <h2 id="sources-title">Sources</h2>
+              <button type="button" data-close class="quiet">Close</button>
+            </div>
+            <div id="sources-body"></div>
+          </aside>
+
+          <aside id="profiles-panel" class="panel" aria-labelledby="profiles-title" hidden>
+            <div class="panel-head">
+              <h2 id="profiles-title">Profiles</h2>
+              <button type="button" data-close class="quiet">Close</button>
+            </div>
+            <p class="muted">Each profile has its own library, extensions and sync key.</p>
+            <ul id="profile-list" class="list"></ul>
+            <form id="profile-form">
+              <h3 id="profile-form-title">Add a profile</h3>
+              <label>Name <input name="profileName" required maxlength="24" autocomplete="off" /></label>
+              <p>Phone app</p>
+              <div class="choice" role="radiogroup" aria-label="Phone app">
+                <label><input type="radio" name="phoneApp" value="Komikku" checked /> Komikku</label>
+                <label><input type="radio" name="phoneApp" value="TachiyomiSY" /> TachiyomiSY</label>
+                <label><input type="radio" name="phoneApp" value="your reader app" /> Other</label>
+              </div>
+              <button type="submit" class="solid" id="profile-submit">Add profile</button>
+              <p id="profile-note" role="status"></p>
+            </form>
+          </aside>
+
+          <aside id="settings-panel" class="panel" aria-labelledby="settings-title" hidden>
+            <div class="panel-head">
+              <h2 id="settings-title">Settings</h2>
+              <button type="button" data-close class="quiet">Close</button>
+            </div>
+            <form id="settings-form">
+              <h3>Appearance</h3>
+              <div class="choice" role="radiogroup" aria-label="Appearance">
+                <label><input type="radio" name="appearance" value="paper" /> Paper (day)</label>
+                <label><input type="radio" name="appearance" value="ink" /> Ink (night)</label>
+              </div>
+
+              <h3>Privacy</h3>
+              <label class="check"><input type="checkbox" name="notifyNewChapters" /> Tell me about new chapters</label>
+              <label class="check"><input type="checkbox" name="showTitles" /> Show series names in notifications</label>
+              <label class="check"><input type="checkbox" name="shareOnNetwork" /> Let other devices on my network open the library</label>
+              <label>Panic key
+                <input name="panicKey" type="hidden" />
+                <button type="button" id="panic-key"></button>
+              </label>
+
+              <h3>Updates</h3>
+              <label class="check"><input type="checkbox" name="autoUpdate" /> Keep Suwayomi and SyncYomi up to date</label>
+              <label class="check"><input type="checkbox" name="updateExtensions" /> Update extensions when a profile opens</label>
+
+              <h3>Advanced</h3>
+              <label>SyncYomi data folder <input name="syncDir" placeholder="Kakurega's own" spellcheck="false" /></label>
+              <label>Reader port <input name="port" inputmode="numeric" pattern="[0-9]{2,5}" required /></label>
+              <button type="submit" class="seal">Save settings</button>
+              <p id="settings-note" role="status"></p>
+            </form>
+
+            <form id="pin-form">
+              <h3>PIN lock</h3>
+              <p class="muted">Hides the library from someone at your desk. It does not encrypt your files.</p>
+              <label id="current-pin">Current PIN <input type="password" name="current" autocomplete="off" /></label>
+              <label>New PIN <input type="password" name="new" autocomplete="off" minlength="4" /></label>
+              <div class="row">
+                <button type="submit" class="solid">Set PIN</button>
+                <button type="button" id="remove-pin">Remove PIN</button>
+              </div>
+              <p id="pin-note" role="status"></p>
+            </form>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <div id="lock" class="screen" hidden>
+      <div class="sun"></div>
+      <svg class="hills" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+        <path class="far" d="M0 300C120 250 190 130 300 170C380 200 430 300 560 290C700 280 760 90 900 120C1010 145 1050 250 1180 240C1290 232 1360 170 1440 190V420H0Z" />
+        <path class="near" d="M0 360C160 320 260 280 400 330C560 385 690 270 840 300C1000 335 1120 390 1440 300V420H0Z" />
+      </svg>
+      <p class="vertical" lang="ja" aria-hidden="true">隠れ家</p>
+      <form id="unlock-form">
+        <img src="seal.svg" alt="" width="86" height="86" />
+        <h1>Kakurega</h1>
+        <label>PIN <input type="password" name="pin" autocomplete="off" required /></label>
+        <button type="submit" class="solid">Unlock</button>
+        <p id="unlock-note" class="warning" role="alert"></p>
+      </form>
+    </div>
+
+    <div id="closing" class="screen" hidden>
+      <p class="title">Saving your place</p>
+      <p>Syncing, then closing</p>
+      <p class="muted">Close the window again to skip the sync.</p>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

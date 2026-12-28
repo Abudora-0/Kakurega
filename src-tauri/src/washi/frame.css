@@ -1,0 +1,49 @@
+/* Added to Suwayomi's pages for what its theme setting cannot express.
+   Everything is scoped to data-washi, so another Suwayomi theme stays untouched. */
+html[data-washi="paper"] {
+  --paper: #f1eee6;
+  --ink: #1c1b19;
+  --seal: #b5321f;
+  --rule: #c9c3b4;
+}
+
+html[data-washi="ink"] {
+  --paper: #1c1b19;
+  --ink: #ece7da;
+  --seal: #e56a52;
+  --rule: #45423b;
+}
+
+html[data-washi] :is(h1, h2, h3, h4, h5, h6),
+html[data-washi] :is(.MuiListItemText-primary, .MuiListItemText-primary *, .MuiTab-root, .MuiListSubheader-root) {
+  font-family: "Kakurega Mincho", "Yu Mincho", serif !important;
+}
+
+html[data-washi] header.MuiAppBar-root {
+  border-bottom: 3px double var(--ink);
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-washi] .MuiDrawer-paper {
+  background: var(--paper) !important;
+}
+
+html[data-washi] a.MuiListItemButton-root.Mui-selected {
+  box-shadow: inset 4px 0 0 var(--seal);
+}
+
+html[data-washi] .MuiCard-root {
+  border: 1px solid var(--ink);
+  box-shadow: none !important;
+}
+
+html[data-washi] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html[data-washi] ::-webkit-scrollbar-thumb {
+  background: var(--rule);
+}

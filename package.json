@@ -1,0 +1,14 @@
+{
+  "name": "kakurega",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@fontsource/shippori-mincho": "^6.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^6.0.0",
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
