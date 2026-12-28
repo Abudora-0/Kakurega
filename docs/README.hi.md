@@ -7,6 +7,10 @@
 <p align="center">Suwayomi अपने अलग Windows ऐप में, फ़ोन के साथ sync, और ब्राउज़र history में कुछ नहीं।</p>
 
 <p align="center">
+  <a href="https://kakurega-nu.vercel.app">kakurega-nu.vercel.app</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Abudora-0/Kakurega/releases/latest"><img src="https://img.shields.io/github/v/release/Abudora-0/Kakurega?color=b5321f" alt="Latest release"></a>
   <a href="https://github.com/Abudora-0/Kakurega/releases"><img src="https://img.shields.io/github/downloads/Abudora-0/Kakurega/total?color=1c1b19" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-1c1b19" alt="Windows 10 and 11">

@@ -7,6 +7,10 @@
 <p align="center">Suwayomi를 독립된 Windows 앱으로. 휴대폰과 동기화되고 브라우저 기록에는 아무것도 남지 않습니다.</p>
 
 <p align="center">
+  <a href="https://kakurega-nu.vercel.app">kakurega-nu.vercel.app</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Abudora-0/Kakurega/releases/latest"><img src="https://img.shields.io/github/v/release/Abudora-0/Kakurega?color=b5321f" alt="Latest release"></a>
   <a href="https://github.com/Abudora-0/Kakurega/releases"><img src="https://img.shields.io/github/downloads/Abudora-0/Kakurega/total?color=1c1b19" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-1c1b19" alt="Windows 10 and 11">
