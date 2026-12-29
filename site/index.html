@@ -3,96 +3,202 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kakurega, a private desktop window for Suwayomi</title>
-    <meta name="description" content="Suwayomi as its own Windows app, synced with your phone, with nothing in your browser history." />
+    <title>Kakurega, a hideout for your manga</title>
+    <meta name="description" content="Suwayomi in its own Windows app, in step with your phone, with nothing in your browser history." />
     <meta property="og:title" content="Kakurega 隠れ家" />
-    <meta property="og:description" content="Suwayomi as its own Windows app, synced with your phone." />
+    <meta property="og:description" content="Suwayomi in its own Windows app, in step with your phone." />
+    <meta property="og:image" content="https://kakurega-nu.vercel.app/img/day.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="seal.svg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="hero">
-      <div class="sun" aria-hidden="true"></div>
-      <p class="vertical" lang="ja" aria-hidden="true">隠れ家</p>
-      <div class="intro">
-        <img src="seal.svg" alt="" width="88" height="88" />
-        <h1>Kakurega</h1>
-        <p class="lead">Suwayomi as its own Windows app, synced with your phone, with nothing in your browser history.</p>
-        <div class="actions">
-          <a class="download" href="https://github.com/Abudora-0/Kakurega/releases/latest/download/Kakurega-setup.exe">Download for Windows</a>
-          <a href="https://github.com/Abudora-0/Kakurega">Source on GitHub</a>
-        </div>
-        <p class="small">Windows 10 and 11. The first start downloads Suwayomi and SyncYomi, about 350 MB.</p>
-      </div>
-      <svg class="hills" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
-        <path class="far" d="M0 180C120 140 190 60 300 90C380 112 430 180 560 172C700 164 760 30 900 50C1010 66 1050 150 1180 142C1290 136 1360 92 1440 106V260H0Z" />
-        <path class="near" d="M0 224C160 196 260 172 400 204C560 238 690 164 840 184C1000 208 1120 242 1440 184V260H0Z" />
-      </svg>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <a class="brand" href="#">
+        <img src="seal.svg" alt="" width="34" height="34" />
+        <span>Kakurega</span>
+      </a>
+      <button type="button" id="menu" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav" aria-label="Main">
+        <a href="#inside">What's inside</a>
+        <a href="#phone">Phone sync</a>
+        <a href="#questions">Questions</a>
+        <a href="https://github.com/Abudora-0/Kakurega">GitHub</a>
+        <button type="button" id="theme" class="theme">Night</button>
+        <a class="seal-button small" href="https://github.com/Abudora-0/Kakurega/releases/latest/download/Kakurega-setup.exe">Download</a>
+      </nav>
     </header>
 
-    <main>
-      <figure class="window">
-        <img id="shot" src="img/day.png" width="1500" height="1025" alt="Kakurega showing a manga library with a Continue reading button" />
-        <figcaption>
-          <div role="group" aria-label="Appearance">
-            <button type="button" data-look="paper" aria-pressed="true">Day</button>
-            <button type="button" data-look="ink" aria-pressed="false">Night</button>
-          </div>
-          <span>A made-up library.</span>
-        </figcaption>
-      </figure>
+    <main id="main">
+      <section class="hero">
+        <div class="sun" aria-hidden="true"></div>
+        <svg class="hills" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+          <path class="far" d="M0 180C120 140 190 60 300 90C380 112 430 180 560 172C700 164 760 30 900 50C1010 66 1050 150 1180 142C1290 136 1360 92 1440 106V260H0Z" />
+          <path class="near" d="M0 224C160 196 260 172 400 204C560 238 690 164 840 184C1000 208 1120 242 1440 184V260H0Z" />
+        </svg>
 
-      <section>
-        <h2>One window for the whole setup</h2>
+        <div class="wrap">
+          <div class="pitch">
+            <h1>A hideout for your manga</h1>
+            <p class="lead">Kakurega runs Suwayomi in its own Windows window and keeps it in step with your phone. Nothing you read lands in your browser history.</p>
+            <div class="actions">
+              <a class="seal-button" href="https://github.com/Abudora-0/Kakurega/releases/latest/download/Kakurega-setup.exe">Download for Windows</a>
+              <a href="#inside">See what's inside</a>
+            </div>
+            <p class="note">Free for personal use. Windows 10 and 11, a 4 MB installer.</p>
+          </div>
+
+          <div class="doorway">
+            <div class="window" id="window">
+              <img data-shot src="img/day.png" width="1500" height="1250" alt="Kakurega showing a library of six series with a Continue reading button" />
+              <div class="noren" aria-hidden="true">
+                <span></span><span lang="ja">隠</span><span lang="ja">れ</span><span lang="ja">家</span><span></span>
+              </div>
+            </div>
+            <div class="under">
+              <button type="button" id="curtain" aria-pressed="false">Draw the curtain</button>
+              <span>Alt+Q does this in the app. Try it here.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="compare wrap">
+        <h2>Paper by day, ink by night</h2>
+        <p>One button on the side strip changes the app and every Suwayomi page inside it. Drag to compare.</p>
+        <figure class="wipe" id="wipe">
+          <img src="img/day.png" width="1500" height="1250" loading="lazy" alt="The library in the light Paper look" />
+          <img class="over" src="img/night.png" width="1500" height="1250" loading="lazy" alt="The same library in the dark Ink look" />
+          <input type="range" min="0" max="100" value="50" aria-label="How much of the night look to show" />
+        </figure>
+        <p class="note">The series are real. The cover art is stand-in work drawn for these pictures.</p>
+      </section>
+
+      <div id="inside" class="inside wrap">
+        <section class="row wide">
+          <div>
+            <h2>Pick up where you stopped</h2>
+            <p>The series, chapter and page you left, above your library, with one button to go back to them.</p>
+          </div>
+          <img class="shot-resume" src="img/resume.png" width="1395" height="96" loading="lazy" alt="Continue reading: Solo Leveling, chapter 4, page 5 of 8" />
+        </section>
+
+        <section class="row flip">
+          <div>
+            <h2>A shelf for each phone app</h2>
+            <p>One huge library gets hard to face. Make a profile for each, with its own series, extensions and sync key. Komikku can follow one and TachiyomiSY another.</p>
+          </div>
+          <img class="shot-panel" src="img/profiles-panel.png" width="500" height="1154" loading="lazy" alt="The profiles panel with one profile for Komikku and one for TachiyomiSY" />
+        </section>
+      </div>
+
+      <section id="phone" class="phone">
+        <div class="wrap">
+          <h2>Your phone stays in step</h2>
+          <p>Kakurega starts the sync server when you open it, and syncs again when you close it. Set up the phone once.</p>
+          <ol>
+            <li><strong>Make a key</strong> Open Phone in Kakurega, then SyncYomi, and create an account and an API key.</li>
+            <li><strong>Save it here</strong> Paste the key under Sync key.</li>
+            <li><strong>Add it on the phone</strong> In Komikku or TachiyomiSY, open Data and storage, choose SyncYomi, and enter the address and the same key.</li>
+            <li><strong>Sync</strong> Tap Sync now. If you forget, a bar in Kakurega reminds you.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="more wrap">
+        <h2>Also inside</h2>
         <dl>
-          <div>
-            <dt>Nothing to set up first</dt>
-            <dd>Kakurega downloads Suwayomi and SyncYomi itself and keeps them up to date. It asks for no Java and no terminal.</dd>
-          </div>
-          <div>
-            <dt>Profiles</dt>
-            <dd>Each one has its own library, extensions and sync key, so one huge shelf can become a few small ones.</dd>
-          </div>
-          <div>
-            <dt>Sync when you sit down</dt>
-            <dd>It syncs on open and on close. If your phone hasn't synced lately, a line at the top says so.</dd>
-          </div>
-          <div>
-            <dt>Continue reading</dt>
-            <dd>The series and chapter you stopped at, one click away.</dd>
-          </div>
-          <div>
-            <dt>Broken extensions</dt>
-            <dd>Update or reinstall them, test your sources, and move series whose source is gone.</dd>
-          </div>
-          <div>
-            <dt>Quick to hide</dt>
-            <dd>Alt+Q hides the window and brings it back. A PIN lock is there if you want one.</dd>
-          </div>
+          <div><dt>Sets itself up</dt><dd>It downloads Suwayomi and SyncYomi and keeps them up to date. No Java to install, no terminal.</dd></div>
+          <div><dt>Mends dead sources</dt><dd>Update or reinstall extensions, test your sources, and move series whose source is gone.</dd></div>
+          <div><dt>Hides fast</dt><dd>Alt+Q puts the window away and brings it back. You can change the keys.</dd></div>
+          <div><dt>Locks</dt><dd>A PIN keeps your library from whoever sits at your desk.</dd></div>
+          <div><dt>Watches for chapters</dt><dd>A notification when something new arrives, without series names unless you want them.</dd></div>
+          <div><dt>Leaves when you do</dt><dd>Closing the window stops both servers. Nothing starts with Windows.</dd></div>
         </dl>
       </section>
 
-      <section class="phone">
-        <h2>Connect your phone</h2>
-        <ol>
-          <li>Open Phone in Kakurega, then SyncYomi, and create an account and an API key.</li>
-          <li>Paste the key under Sync key and save it.</li>
-          <li>In Komikku or TachiyomiSY, open Data and storage, choose SyncYomi, and enter the address and the same key.</li>
-          <li>Tap Sync now.</li>
-        </ol>
-        <img src="img/profiles.png" width="1500" height="1025" loading="lazy" alt="The profiles panel, with one profile for Komikku and one for TachiyomiSY" />
+      <section id="questions" class="questions wrap">
+        <h2>Questions</h2>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes, for personal and other noncommercial use. You may not sell it or make money from it.</p>
+        </details>
+        <details>
+          <summary>Is it open source?</summary>
+          <p>No. The source is public so you can see what it does, but sharing copies and building on the code aren't allowed. The <a href="https://github.com/Abudora-0/Kakurega/blob/main/LICENSE">license</a> has the full terms.</p>
+        </details>
+        <details>
+          <summary>Does it come with manga?</summary>
+          <p>No. It ships no manga and no extensions. You add those in Suwayomi yourself.</p>
+        </details>
+        <details>
+          <summary>I already use Suwayomi. What happens to my library?</summary>
+          <p>Close your old Suwayomi, then open Kakurega. It uses the usual data folder, so your library is there. It also adds a Washi theme, which you can switch off in Suwayomi's appearance settings.</p>
+        </details>
+        <details>
+          <summary>Why does Windows warn me about the installer?</summary>
+          <p>The installer isn't code signed. In the SmartScreen box, choose More info, then Run anyway.</p>
+        </details>
+        <details>
+          <summary>Will my phone sync by itself?</summary>
+          <p>A PC can't make a phone sync. Turn on automatic sync in your phone app, or tap Sync now when Kakurega is open and both are on the same Wi-Fi.</p>
+        </details>
       </section>
 
-      <section>
-        <h2>Before you install</h2>
-        <p>The installer isn't code signed, so Windows SmartScreen may stop it. Choose More info, then Run anyway. If you already use Suwayomi, close it first and Kakurega opens your library.</p>
-        <p>Kakurega ships no manga and no extensions.</p>
+      <section class="get">
+        <div class="wrap">
+          <img src="seal.svg" alt="" width="72" height="72" />
+          <h2>Get your own hideout</h2>
+          <a class="paper-button" href="https://github.com/Abudora-0/Kakurega/releases/latest/download/Kakurega-setup.exe">Download for Windows</a>
+          <p>The first start downloads Suwayomi and SyncYomi, about 350 MB.</p>
+        </div>
       </section>
     </main>
 
     <footer>
-      <p>Kakurega is free and MIT licensed. It is an independent project, not affiliated with Suwayomi, SyncYomi, Komikku or TachiyomiSY.</p>
-      <p><a href="https://github.com/Abudora-0/Kakurega#readme">Read the guide</a></p>
+      <svg class="ridge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 90V52C150 20 260 60 400 46C560 30 640 0 800 20C960 40 1040 72 1200 50C1300 36 1380 24 1440 34V90Z" />
+      </svg>
+      <div class="floor">
+        <div class="wrap columns">
+          <div class="about">
+            <p class="brand"><img src="seal.svg" alt="" width="40" height="40" /> <span>Kakurega</span></p>
+            <p>A private desktop window for Suwayomi.</p>
+            <p class="vertical" lang="ja" aria-hidden="true">隠れ家</p>
+          </div>
+          <nav aria-label="Get Kakurega">
+            <h3>Get it</h3>
+            <a href="https://github.com/Abudora-0/Kakurega/releases/latest/download/Kakurega-setup.exe">Windows installer</a>
+            <a href="https://github.com/Abudora-0/Kakurega/releases">All releases</a>
+            <a href="https://github.com/Abudora-0/Kakurega">Source code</a>
+            <a href="https://github.com/Abudora-0/Kakurega/issues">Report a problem</a>
+          </nav>
+          <nav aria-label="Guides">
+            <h3>Read the guide</h3>
+            <a href="https://github.com/Abudora-0/Kakurega#readme">English</a>
+            <a href="https://github.com/Abudora-0/Kakurega/blob/main/docs/README.ur.md" lang="ur">اردو</a>
+            <a href="https://github.com/Abudora-0/Kakurega/blob/main/docs/README.hi.md" lang="hi">हिन्दी</a>
+            <a href="https://github.com/Abudora-0/Kakurega/blob/main/docs/README.ja.md" lang="ja">日本語</a>
+            <a href="https://github.com/Abudora-0/Kakurega/blob/main/docs/README.zh-CN.md" lang="zh-CN">简体中文</a>
+            <a href="https://github.com/Abudora-0/Kakurega/blob/main/docs/README.ko.md" lang="ko">한국어</a>
+            <a href="https://github.com/Abudora-0/Kakurega/blob/main/docs/README.es.md" lang="es">Español</a>
+            <a href="https://github.com/Abudora-0/Kakurega/blob/main/docs/README.pt-BR.md" lang="pt-BR">Português</a>
+          </nav>
+          <nav aria-label="Works with">
+            <h3>Works with</h3>
+            <a href="https://github.com/Suwayomi/Suwayomi-Server">Suwayomi</a>
+            <a href="https://github.com/SyncYomi/SyncYomi">SyncYomi</a>
+            <a href="https://github.com/komikku-app/komikku">Komikku</a>
+            <a href="https://github.com/jobobby04/TachiyomiSY">TachiyomiSY</a>
+          </nav>
+        </div>
+        <div class="wrap legal">
+          <p>© 2026 Abudora. Free for noncommercial use under the <a href="https://github.com/Abudora-0/Kakurega/blob/main/LICENSE">PolyForm Strict License</a>.</p>
+          <p>An independent project, not affiliated with the apps above. Series titles belong to their owners.</p>
+        </div>
+      </div>
     </footer>
 
     <script src="page.js"></script>

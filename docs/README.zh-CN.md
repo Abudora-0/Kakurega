@@ -15,7 +15,7 @@
   <a href="https://github.com/Abudora-0/Kakurega/releases"><img src="https://img.shields.io/github/downloads/Abudora-0/Kakurega/total?color=1c1b19" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-1c1b19" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/built%20with-Tauri%202-1c1b19" alt="Built with Tauri 2">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-b5321f" alt="MIT license"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict-b5321f" alt="PolyForm Strict license"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ Kakurega（隠れ家，意为“藏身处”）是漫画服务器 [Suwayomi](htt
 | --- | --- |
 | ![夜间模式](../docs/screenshots/night.png) | ![配置档](../docs/screenshots/profiles.png) |
 
-截图使用的是虚构的书架。
+截图里的作品名是真实的。封面是为这些图片画的替代图。
 
 ## 安装
 
@@ -81,4 +81,4 @@ pnpm build
 
 ## 致谢与许可
 
-Kakurega 是独立项目，与 Suwayomi、SyncYomi、Komikku、TachiyomiSY 没有隶属关系。Suwayomi 和 SyncYomi 从它们各自的发布页下载。`ui/fonts` 中的字体是 Shippori Mincho 和 Zen Kaku Gothic New，采用 SIL Open Font License。代码采用 MIT 许可。
+Kakurega 是独立项目，与 Suwayomi、SyncYomi、Komikku、TachiyomiSY 没有隶属关系。Suwayomi 和 SyncYomi 从它们各自的发布页下载。`ui/fonts` 中的字体是 Shippori Mincho 和 Zen Kaku Gothic New，采用 SIL Open Font License。任何非商业用途都可以免费使用 Kakurega。不得出售、借此牟利、分发副本，或基于它的代码开发自己的应用。源代码公开是为了让你看清它做了什么，但它并非开源软件。完整条款见 [LICENSE](../LICENSE)（PolyForm Strict 1.0.0）。

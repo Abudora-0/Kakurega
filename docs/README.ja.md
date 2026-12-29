@@ -15,7 +15,7 @@
   <a href="https://github.com/Abudora-0/Kakurega/releases"><img src="https://img.shields.io/github/downloads/Abudora-0/Kakurega/total?color=1c1b19" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-1c1b19" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/built%20with-Tauri%202-1c1b19" alt="Built with Tauri 2">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-b5321f" alt="MIT license"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict-b5321f" alt="PolyForm Strict license"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ Windows の起動時には何も動きません。
 | --- | --- |
 | ![夜間表示](../docs/screenshots/night.png) | ![プロファイル](../docs/screenshots/profiles.png) |
 
-スクリーンショットは架空のライブラリを使っています。
+スクリーンショットの作品名は実在のものです。表紙の絵は、この画像のために描いた仮のものです。
 
 ## インストール
 
@@ -81,4 +81,4 @@ pnpm build
 
 ## クレジットとライセンス
 
-Kakurega は独立したプロジェクトで、Suwayomi、SyncYomi、Komikku、TachiyomiSY とは関係ありません。Suwayomi と SyncYomi はそれぞれの公式リリースからダウンロードします。`ui/fonts` のフォントは Shippori Mincho と Zen Kaku Gothic New（SIL Open Font License）です。コードは MIT ライセンスです。
+Kakurega は独立したプロジェクトで、Suwayomi、SyncYomi、Komikku、TachiyomiSY とは関係ありません。Suwayomi と SyncYomi はそれぞれの公式リリースからダウンロードします。`ui/fonts` のフォントは Shippori Mincho と Zen Kaku Gothic New（SIL Open Font License）です。Kakurega は非商用の目的なら無料で使えます。販売、収益化、コピーの配布、このコードを元にした別アプリの作成はできません。ソースは動作を確認できるように公開していますが、オープンソースではありません。全文は [LICENSE](../LICENSE)（PolyForm Strict 1.0.0）をご覧ください。

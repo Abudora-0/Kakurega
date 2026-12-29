@@ -15,7 +15,7 @@
   <a href="https://github.com/Abudora-0/Kakurega/releases"><img src="https://img.shields.io/github/downloads/Abudora-0/Kakurega/total?color=1c1b19" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-1c1b19" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/built%20with-Tauri%202-1c1b19" alt="Built with Tauri 2">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-b5321f" alt="MIT license"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict-b5321f" alt="PolyForm Strict license"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ Nada é executado quando o Windows inicia.
 | --- | --- |
 | ![Noite](../docs/screenshots/night.png) | ![Perfis](../docs/screenshots/profiles.png) |
 
-As capturas usam uma biblioteca inventada.
+Os títulos nas capturas são reais. As capas são desenhos feitos para estas imagens.
 
 ## Instalação
 
@@ -81,4 +81,4 @@ O instalador fica em `src-tauri/target/release/bundle/nsis/`. Defina `KAKUREGA_H
 
 ## Créditos e licença
 
-O Kakurega é um projeto independente, sem vínculo com Suwayomi, SyncYomi, Komikku ou TachiyomiSY. O Suwayomi e o SyncYomi são baixados das publicações deles. As fontes em `ui/fonts` são Shippori Mincho e Zen Kaku Gothic New, sob a SIL Open Font License. O código usa a licença MIT.
+O Kakurega é um projeto independente, sem vínculo com Suwayomi, SyncYomi, Komikku ou TachiyomiSY. O Suwayomi e o SyncYomi são baixados das publicações deles. As fontes em `ui/fonts` são Shippori Mincho e Zen Kaku Gothic New, sob a SIL Open Font License. Você pode usar o Kakurega de graça para qualquer fim não comercial. Não pode vendê-lo, ganhar dinheiro com ele, distribuir cópias nem criar seu próprio aplicativo a partir do código. O código fica público para você ver o que ele faz, mas não é código aberto. Os termos completos estão em [LICENSE](../LICENSE) (PolyForm Strict 1.0.0).
