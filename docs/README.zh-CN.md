@@ -42,7 +42,7 @@ Kakurega（隠れ家，意为“藏身处”）是漫画服务器 [Suwayomi](htt
 | --- | --- |
 | ![夜间模式](../docs/screenshots/night.png) | ![配置档](../docs/screenshots/profiles.png) |
 
-截图里的作品名是真实的。封面是为这些图片画的替代图。
+截图中的封面版权归各自的作者和出版社所有。
 
 ## 安装
 

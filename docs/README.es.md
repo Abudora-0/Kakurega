@@ -42,7 +42,7 @@ Nada se ejecuta al iniciar Windows.
 | --- | --- |
 | ![Noche](../docs/screenshots/night.png) | ![Perfiles](../docs/screenshots/profiles.png) |
 
-Los títulos de las capturas son reales. Las portadas son dibujos hechos para estas imágenes.
+Las portadas de las capturas pertenecen a sus autores y editoriales.
 
 ## Instalación
 

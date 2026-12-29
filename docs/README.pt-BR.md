@@ -42,7 +42,7 @@ Nada é executado quando o Windows inicia.
 | --- | --- |
 | ![Noite](../docs/screenshots/night.png) | ![Perfis](../docs/screenshots/profiles.png) |
 
-Os títulos nas capturas são reais. As capas são desenhos feitos para estas imagens.
+As capas nas capturas pertencem a seus autores e editoras.
 
 ## Instalação
 

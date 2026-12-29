@@ -42,7 +42,7 @@ Nothing runs when Windows starts.
 | --- | --- |
 | ![Night](docs/screenshots/night.png) | ![Profiles](docs/screenshots/profiles.png) |
 
-The series titles in the screenshots are real. The cover art is stand-in work drawn for these pictures.
+Cover art in the screenshots belongs to its authors and publishers.
 
 ## Install
 

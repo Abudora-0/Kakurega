@@ -44,7 +44,7 @@ Windows شروع ہونے پر کچھ نہیں چلتا۔
 | --- | --- |
 | ![رات کا انداز](../docs/screenshots/night.png) | ![Profiles](../docs/screenshots/profiles.png) |
 
-تصاویر میں series کے نام اصلی ہیں۔ Cover art انہی تصاویر کے لیے بنایا گیا ہے، اصل covers نہیں ہیں۔
+تصاویر میں دکھائے گئے cover art کے حقوق ان کے مصنفین اور ناشرین کے پاس ہیں۔
 
 ## Install
 

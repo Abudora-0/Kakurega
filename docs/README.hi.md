@@ -42,7 +42,7 @@ Windows चालू होने पर कुछ नहीं चलता।
 | --- | --- |
 | ![रात वाला रूप](../docs/screenshots/night.png) | ![Profiles](../docs/screenshots/profiles.png) |
 
-तस्वीरों में series के नाम असली हैं। Cover art इन्हीं तस्वीरों के लिए बनाया गया है, असली covers नहीं हैं।
+तस्वीरों में दिख रहे cover art के अधिकार उनके लेखकों और प्रकाशकों के पास हैं।
 
 ## Install
 
