@@ -16,6 +16,7 @@
       <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></symbol>
       <symbol id="i-setup" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" /></symbol>
+      <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5M3 20h18" /></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></symbol>
     </svg>
 
@@ -31,6 +32,7 @@
         <button type="button" id="sync-now" class="tool primary"><svg><use href="#i-sync" /></svg>Sync</button>
         <button type="button" id="open-phone" class="tool"><svg><use href="#i-phone" /></svg>Phone</button>
         <button type="button" id="open-sources" class="tool"><svg><use href="#i-sources" /></svg>Sources</button>
+        <button type="button" id="open-stats" class="tool"><svg><use href="#i-stats" /></svg>Stats</button>
         <button type="button" id="day-night" class="tool"><svg><use id="day-night-icon" href="#i-moon" /></svg><span id="day-night-word">Night</span></button>
         <button type="button" id="full-screen" class="tool"><svg><use href="#i-full" /></svg><span id="full-word">Full</span></button>
         <button type="button" id="lock-now" class="tool" hidden><svg><use href="#i-lock" /></svg>Lock</button>
@@ -78,6 +80,12 @@
               <p id="phone-last"></p>
             </div>
 
+            <section id="away">
+              <h3>Away from home</h3>
+              <p class="muted" id="away-text"></p>
+              <p class="address" id="away-address"></p>
+            </section>
+
             <form id="key-form">
               <h3>Sync key for <span class="profile-label"></span></h3>
               <p class="muted">Open SyncYomi, make one API key for each profile, and put the same key here and on the phone.</p>
@@ -104,6 +112,12 @@
             </div>
             <p class="muted">Each profile has its own library, extensions and sync key.</p>
             <ul id="profile-list" class="list"></ul>
+            <button type="button" id="show-hidden" class="quiet">Show hidden profiles</button>
+            <form id="reveal-form" hidden>
+              <label>App PIN <input type="password" name="pin" autocomplete="off" required /></label>
+              <button type="submit">Show</button>
+              <p id="reveal-note" class="warning" role="alert"></p>
+            </form>
             <form id="profile-form">
               <h3 id="profile-form-title">Add a profile</h3>
               <label>Name <input name="profileName" required maxlength="24" autocomplete="off" /></label>
@@ -116,6 +130,46 @@
               <button type="submit" class="solid" id="profile-submit">Add profile</button>
               <p id="profile-note" role="status"></p>
             </form>
+
+            <div id="profile-extra" hidden>
+              <form id="profile-pin-form">
+                <h3>PIN for this profile</h3>
+                <p class="muted">Asked before it opens. Type it under Current PIN to hide or remove the profile. It does not encrypt your files.</p>
+                <label id="profile-current">Current PIN <input type="password" name="current" autocomplete="off" /></label>
+                <label>New PIN <input type="password" name="new" autocomplete="off" minlength="4" required /></label>
+                <div class="row">
+                  <button type="submit" class="solid">Set PIN</button>
+                  <button type="button" id="profile-pin-remove">Remove PIN</button>
+                </div>
+              </form>
+              <label class="check"><input type="checkbox" id="profile-hidden" /> Hide this profile from the list</label>
+              <h3>Phone backup</h3>
+              <p class="muted">Fill this library from a backup file made by the phone app.</p>
+              <button type="button" id="profile-import">Import a phone backup</button>
+              <button type="button" id="profile-remove">Remove profile</button>
+              <p id="extra-note" role="status"></p>
+            </div>
+
+            <form id="move-form">
+              <h3>Move series to another profile</h3>
+              <p class="muted">They leave this library and show up when you open the other one. Your phone follows at the next sync.</p>
+              <button type="button" id="move-choose">Choose series</button>
+              <div id="move-picker" hidden>
+                <ul id="move-list" class="picks"></ul>
+                <p>Move to</p>
+                <div class="choice" id="move-targets" role="radiogroup" aria-label="Move to"></div>
+                <button type="submit" class="solid">Move</button>
+              </div>
+              <p id="move-note" role="status"></p>
+            </form>
+          </aside>
+
+          <aside id="stats-panel" class="panel" aria-labelledby="stats-title" hidden>
+            <div class="panel-head">
+              <h2 id="stats-title">Reading</h2>
+              <button type="button" data-close class="quiet">Close</button>
+            </div>
+            <div id="stats-body"></div>
           </aside>
 
           <aside id="settings-panel" class="panel" aria-labelledby="settings-title" hidden>
@@ -134,6 +188,8 @@
               <label class="check"><input type="checkbox" name="notifyNewChapters" /> Tell me about new chapters</label>
               <label class="check"><input type="checkbox" name="showTitles" /> Show series names in notifications</label>
               <label class="check"><input type="checkbox" name="shareOnNetwork" /> Let other devices on my network open the library</label>
+              <label class="check"><input type="checkbox" name="disguise" /> Disguise as "Notes" on the taskbar</label>
+              <p class="muted">The disguise also stops notifications. Task Manager and the Start menu still say Kakurega.</p>
               <label>Panic key
                 <input name="panicKey" type="hidden" />
                 <button type="button" id="panic-key"></button>
@@ -142,6 +198,7 @@
               <h3>Updates</h3>
               <label class="check"><input type="checkbox" name="autoUpdate" /> Keep Suwayomi and SyncYomi up to date</label>
               <label class="check"><input type="checkbox" name="updateExtensions" /> Update extensions when a profile opens</label>
+              <label class="check"><input type="checkbox" name="checkAppUpdates" /> Tell me about new Kakurega versions</label>
 
               <h3>Advanced</h3>
               <label>SyncYomi data folder <input name="syncDir" placeholder="Kakurega's own" spellcheck="false" /></label>
@@ -161,6 +218,17 @@
               </div>
               <p id="pin-note" role="status"></p>
             </form>
+
+            <section id="backup">
+              <h3>Backup</h3>
+              <p class="muted">Every profile, its library, extensions and sync key in one file. Keep it private, it is not encrypted.</p>
+              <label class="check"><input type="checkbox" id="backup-chapters" /> Include downloaded chapters</label>
+              <div class="row">
+                <button type="button" id="backup-make" class="solid">Back up</button>
+                <button type="button" id="backup-restore">Restore</button>
+              </div>
+              <p id="backup-note" role="status"></p>
+            </section>
           </aside>
         </div>
       </main>
@@ -176,7 +244,7 @@
       <form id="unlock-form">
         <img src="seal.svg" alt="" width="86" height="86" />
         <h1>Kakurega</h1>
-        <label>PIN <input type="password" name="pin" autocomplete="off" required /></label>
+        <label><span id="pin-label">PIN</span> <input type="password" name="pin" autocomplete="off" required /></label>
         <button type="submit" class="solid">Unlock</button>
         <p id="unlock-note" class="warning" role="alert"></p>
       </form>
@@ -189,5 +257,6 @@
     </div>
 
     <script src="app.js"></script>
+    <script src="tools.js"></script>
   </body>
 </html>

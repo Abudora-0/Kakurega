@@ -533,6 +533,191 @@ iframe {
   min-height: 30px;
 }
 
+.list li > form {
+  display: flex;
+}
+
+.list li > form input {
+  width: 90px;
+  min-height: 30px;
+}
+
+#show-hidden {
+  margin-bottom: 4px;
+}
+
+#reveal-form,
+#away,
+#profile-extra,
+#move-form,
+#backup {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+#away,
+#profile-extra,
+#backup {
+  display: grid;
+  gap: 12px;
+}
+
+#away {
+  margin-bottom: 14px;
+}
+
+#move-picker {
+  display: grid;
+  gap: 12px;
+}
+
+.picks {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--ink);
+  list-style: none;
+}
+
+.picks li {
+  padding: 3px 0;
+}
+
+#stats-body {
+  display: grid;
+  gap: 14px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--ink);
+}
+
+.tiles div {
+  display: grid;
+  padding: 10px;
+  text-align: center;
+}
+
+.tiles div + div {
+  border-left: 1px solid var(--rule);
+}
+
+.tiles strong {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.tiles span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chart {
+  display: flex;
+  gap: 2px;
+  height: 130px;
+  padding: 0;
+  border-bottom: 1px solid var(--ink);
+  list-style: none;
+}
+
+/* the whole column answers the pointer, not only the bar */
+.chart li {
+  position: relative;
+  flex: 1;
+  cursor: default;
+}
+
+.chart .plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  padding-top: 18px;
+}
+
+.chart b {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.chart i {
+  width: min(18px, 100%);
+  border-radius: 4px 4px 0 0;
+  background: var(--seal);
+}
+
+.chart li:hover,
+.chart li:focus-visible {
+  background: var(--shade);
+}
+
+.chart .tip {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  translate: -50% -100%;
+  padding: 2px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* keep the outer tips inside the panel */
+.chart li:nth-child(-n + 3) .tip {
+  left: 0;
+  translate: 0 -100%;
+}
+
+.chart li:nth-last-child(-n + 3) .tip {
+  left: auto;
+  right: 0;
+  translate: 0 -100%;
+}
+
+.chart li:hover .tip,
+.chart li:focus-visible .tip {
+  display: block;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -10px;
+  font-size: 12px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+th:last-child,
+td:last-child {
+  text-align: right;
+}
+
 /* the form below draws its own rule */
 #profile-list li:last-child {
   border-bottom: 0;
@@ -743,7 +928,7 @@ body.full .rail:focus-within {
   }
 }
 
-@media (max-height: 620px) {
+@media (max-height: 700px) {
   button.tool {
     min-height: 40px;
     font-size: 0;

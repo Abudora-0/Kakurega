@@ -8,7 +8,7 @@ const settingsForm = $("settings-form");
 const pinForm = $("pin-form");
 const keyForm = $("key-form");
 const profileForm = $("profile-form");
-const panels = ["phone", "sources", "profiles", "settings"].map((name) => ({
+const panels = ["phone", "sources", "profiles", "stats", "settings"].map((name) => ({
   panel: $(`${name}-panel`),
   button: $(`open-${name}`),
 }));
@@ -23,6 +23,8 @@ let readerPath = "";
 let resumePath;
 let editing;
 let flash;
+let flashTimer;
+let bannerRun;
 const dismissed = new Set();
 
 function el(tag, props, ...children) {
@@ -68,12 +70,15 @@ function banners(kind, detail) {
   const phone = status.phoneSync;
   return [
     kind === "failed" && { key: `${session}:${detail}`, text: detail, bad: true },
-    flash && { key: `${session}:flash`, text: flash },
+    flash && { key: `flash:${flash}`, text: flash },
+    // the outcome of something just done goes ahead of the standing reminders
+    status.note && { key: status.note, text: status.note },
     bothReady() &&
       !status.hasSyncKey && {
         key: `${session}:setup`,
         text: "Syncing with your phone is not set up for this profile.",
         action: "Set up",
+        run: openPhone,
       },
     bothReady() &&
       status.hasSyncKey &&
@@ -81,13 +86,20 @@ function banners(kind, detail) {
         key: `${session}:remind`,
         text: `Open ${activeProfile().phoneApp} on your phone and tap Sync now, so this library is up to date.`,
         action: "Show me how",
+        run: openPhone,
       },
-    status.note && { key: status.note, text: status.note },
+    status.update && {
+      key: `update:${status.update}`,
+      text: `Kakurega ${status.update} is out.`,
+      action: "Update now",
+      run: installUpdate,
+    },
   ].filter(Boolean);
 }
 
 function renderBanner(kind, detail) {
   const banner = banners(kind, detail).find((b) => !dismissed.has(b.key));
+  bannerRun = banner?.run;
   $("banner").hidden = !banner;
   if (!banner) return;
   $("banner").className = banner.bad ? "bad" : "";
@@ -96,6 +108,21 @@ function renderBanner(kind, detail) {
   $("banner-action").hidden = !banner.action;
   $("banner-action").textContent = banner.action ?? "";
   $("banner-close").textContent = banner.action ? "Later" : "Dismiss";
+}
+
+// a passing message above the library
+function say(text) {
+  flash = text;
+  dismissed.delete(`flash:${text}`);
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => (flash = undefined), 8000);
+  const [kind, , detail] = summary(status);
+  renderBanner(kind, detail);
+}
+
+async function installUpdate() {
+  say("Downloading the update");
+  await invoke("install_update").catch(say);
 }
 
 function showReader(url) {
@@ -121,7 +148,7 @@ function renderBoot(next) {
   const name = next.profiles.length > 1 ? activeProfile().name : "your hideout";
   $("boot-text").textContent = failed
     ? next.reader.message
-    : (next.setup ?? (next.switching ? "Switching profiles" : `Opening ${name}`));
+    : (next.setup ?? next.busy ?? `Opening ${name}`);
   $("boot-progress").hidden = failed;
 }
 
@@ -138,10 +165,7 @@ function render(next) {
   if (previous && !sameProfile) closePanels();
   // a phone sync that arrives while we watch is worth confirming
   if (sameProfile && next.phoneSync && previous.phoneSync?.at !== next.phoneSync.at) {
-    if (phoneTime(next.phoneSync.at) > next.openedAt) {
-      flash = "Your phone just synced.";
-      setTimeout(() => (flash = undefined), 8000);
-    }
+    if (phoneTime(next.phoneSync.at) > next.openedAt) say("Your phone just synced.");
   }
 
   const [kind, word, detail] = summary(next);
@@ -153,19 +177,23 @@ function render(next) {
   $("sync-now").disabled = !bothReady() || next.desktopSync.kind === "running";
   $("open-sources").disabled = next.reader.kind !== "ready";
   $("open-syncyomi").disabled = next.syncServer.kind !== "ready";
+  $("open-stats").disabled = next.reader.kind !== "ready";
   keyForm.querySelector("[type=submit]").disabled = next.reader.kind !== "ready";
   $("lock-now").hidden = !next.hasPin;
-  $("current-pin").hidden = !next.hasPin;
-  $("remove-pin").hidden = !next.hasPin;
+  $("current-pin").hidden = !next.hasAppPin;
+  $("remove-pin").hidden = !next.hasAppPin;
+  $("pin-label").textContent = activeProfile().hasPin ? `PIN for ${activeProfile().name}` : "PIN";
 
-  if (loadedProfile && (next.switching || loadedProfile !== next.profile)) unloadReader();
-  if (next.reader.kind === "ready" && !next.switching && !loadedProfile) {
+  if (loadedProfile && (next.busy || loadedProfile !== next.profile)) unloadReader();
+  if (next.reader.kind === "ready" && !next.busy && !loadedProfile) {
     loadedProfile = next.profile;
     showReader(next.readerUrl);
   }
   if (!loadedProfile) renderBoot(next);
   // a finished sync may have moved where we were
   if (previous?.desktopSync.kind === "running" && next.desktopSync.kind === "done") showResume();
+  // series were added or moved away
+  if (sameProfile && previous.revision !== next.revision) reloadReader(readerPath);
 
   const wasLocked = !$("lock").hidden;
   $("lock").hidden = !next.locked;
@@ -173,6 +201,7 @@ function render(next) {
   $("app").inert = next.locked;
   $("app").style.visibility = next.locked ? "hidden" : "";
   if (next.locked && !wasLocked) {
+    closePanels();
     $("unlock-form").reset();
     $("unlock-note").textContent = "";
     $("unlock-form").elements.pin.focus();
@@ -241,6 +270,14 @@ async function showPhone() {
   for (const node of document.querySelectorAll(".phone-app")) node.textContent = profile.phoneApp;
   for (const node of document.querySelectorAll(".profile-label")) node.textContent = profile.name;
   keyForm.elements.key.placeholder = status.hasSyncKey ? "A key is saved" : "";
+
+  $("away-address").textContent = setup.awayAddress ?? "";
+  $("away-address").hidden = !setup.awayAddress;
+  $("away-text").textContent = setup.awayAddress
+    ? "Put this address on the phone instead and turn Tailscale on there. It works at home too."
+    : setup.hasTailscale
+      ? "Tailscale is installed but not connected. Open it and sign in."
+      : "To sync from anywhere, install Tailscale (tailscale.com/download) on this PC and your phone, with the same account. It is free for personal use.";
 
   const phone = status.phoneSync;
   $("phone-stamp").hidden = !phone;
@@ -387,43 +424,88 @@ function editProfile(profile) {
   $("profile-form-title").textContent = profile ? `Edit ${profile.name}` : "Add a profile";
   $("profile-submit").textContent = profile ? "Save" : "Add profile";
   $("profile-note").textContent = "";
+
+  $("profile-extra").hidden = !profile;
+  if (!profile) return;
+  const active = profile.id === status.profile;
+  $("profile-pin-form").reset();
+  $("profile-current").hidden = !profile.hasPin;
+  $("profile-pin-remove").hidden = !profile.hasPin;
+  $("profile-hidden").checked = profile.hidden;
+  $("profile-hidden").disabled = active;
+  $("profile-remove").hidden = active;
+  delete $("profile-remove").dataset.sure;
+  $("profile-remove").textContent = "Remove profile";
+  $("extra-note").textContent = "";
 }
 
-async function profileAction(command, args) {
+const editedProfile = () => status.profiles.find((p) => p.id === editing);
+
+// actions on a protected profile carry what is typed under Current PIN
+const typedPin = () => $("profile-pin-form").elements.current.value;
+
+// runs a command on the edited profile and says how it went
+async function changeProfile(command, args, done) {
   try {
-    await invoke(command, args);
-    showProfiles();
+    const result = await invoke(command, { id: editing, ...args });
+    if (result === false) return;
+    await showProfiles();
+    if (editedProfile()) editProfile(editedProfile());
+    else editProfile();
+    $("extra-note").textContent = done;
+  } catch (message) {
+    await showProfiles();
+    $("profile-hidden").checked = editedProfile()?.hidden;
+    $("extra-note").textContent = message;
+  }
+}
+
+async function openProfile(id, pin) {
+  try {
+    await invoke("switch_profile", { id, pin });
   } catch (message) {
     $("profile-note").textContent = message;
   }
 }
 
+function profileRow(profile) {
+  const active = profile.id === status.profile;
+  const about = [
+    `${active ? "Open now, syncs" : "Syncs"} with ${profile.phoneApp}`,
+    profile.hasPin && "PIN",
+    profile.hidden && "hidden",
+  ].filter(Boolean);
+  const row = el(
+    "li",
+    {},
+    el("div", {}, el("strong", { textContent: profile.name }), el("p", { className: "muted", textContent: about.join(", ") })),
+  );
+  if (!active) {
+    const open = button(
+      "Open",
+      () => {
+        if (!profile.hasPin) return openProfile(profile.id, "");
+        const pin = el("input", { type: "password", autocomplete: "off", required: true, ariaLabel: `PIN for ${profile.name}`, placeholder: "PIN" });
+        const form = el("form", { className: "row" }, pin, el("button", { type: "submit", className: "solid", textContent: "Open" }));
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          openProfile(profile.id, pin.value);
+        });
+        open.replaceWith(form);
+        pin.focus();
+      },
+      { className: "solid" },
+    );
+    row.append(open);
+  }
+  row.append(button("Edit", () => editProfile(profile)));
+  return row;
+}
+
 async function showProfiles() {
   status = await invoke("status");
-  const rows = status.profiles.map((profile) => {
-    const active = profile.id === status.profile;
-    const about = `${active ? "Open now, syncs" : "Syncs"} with ${profile.phoneApp}`;
-    const row = el(
-      "li",
-      {},
-      el("div", {}, el("strong", { textContent: profile.name }), el("p", { className: "muted", textContent: about })),
-    );
-    if (!active) {
-      row.append(button("Open", () => profileAction("switch_profile", { id: profile.id }), { className: "solid" }));
-    }
-    row.append(button("Edit", () => editProfile(profile)));
-    if (!active) {
-      // the second click removes, the library folder stays on disk
-      const remove = button("Remove", () => {
-        if (remove.dataset.sure) return profileAction("remove_profile", { id: profile.id });
-        remove.dataset.sure = "yes";
-        remove.textContent = "Sure?";
-      });
-      row.append(remove);
-    }
-    return row;
-  });
-  $("profile-list").replaceChildren(...rows);
+  $("profile-list").replaceChildren(...status.profiles.map(profileRow));
+  $("move-form").hidden = status.profiles.length < 2;
 }
 
 profileForm.addEventListener("submit", async (event) => {
@@ -437,6 +519,54 @@ profileForm.addEventListener("submit", async (event) => {
   } catch (message) {
     $("profile-note").textContent = message;
   }
+});
+
+$("profile-pin-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const fresh = event.target.elements.new.value;
+  changeProfile("set_profile_pin", { current: typedPin(), new: fresh }, "PIN set.");
+});
+
+$("profile-pin-remove").addEventListener("click", () =>
+  changeProfile("set_profile_pin", { current: typedPin(), new: null }, "PIN removed."),
+);
+
+$("profile-hidden").addEventListener("change", (event) => {
+  const hidden = event.target.checked;
+  const done = hidden ? "Hidden. It leaves the list at the next lock or restart." : "Listed again.";
+  changeProfile("set_profile_hidden", { hidden, pin: typedPin() }, done);
+});
+
+$("profile-import").addEventListener("click", () => {
+  const now = editing === status.profile;
+  changeProfile("import_backup", {}, now ? "Adding it now." : "It goes in when you open this profile.");
+});
+
+// the second click removes, the library folder stays on disk
+$("profile-remove").addEventListener("click", (event) => {
+  if (event.target.dataset.sure) return changeProfile("remove_profile", { pin: typedPin() }, "");
+  event.target.dataset.sure = "yes";
+  event.target.textContent = "Sure? Its files stay on disk";
+});
+
+$("show-hidden").addEventListener("click", async () => {
+  if (status.hasAppPin) {
+    $("reveal-form").hidden = false;
+    $("reveal-form").elements.pin.focus();
+    return;
+  }
+  await invoke("reveal_hidden", { pin: "" });
+  showProfiles();
+});
+
+$("reveal-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const right = await invoke("reveal_hidden", { pin: form.elements.pin.value });
+  form.reset();
+  form.hidden = right;
+  $("reveal-note").textContent = right ? "" : "That PIN is wrong.";
+  if (right) showProfiles();
 });
 
 /* Settings */
@@ -486,6 +616,8 @@ settingsForm.addEventListener("submit", async (event) => {
     appearance: field.appearance.value,
     autoUpdate: field.autoUpdate.checked,
     updateExtensions: field.updateExtensions.checked,
+    checkAppUpdates: field.checkAppUpdates.checked,
+    disguise: field.disguise.checked,
   };
   const before = status.appearance;
   try {
@@ -526,6 +658,8 @@ $("open-profiles").addEventListener("click", () => {
   if (!openPanel($("profiles-panel"))) return;
   editProfile();
   showProfiles();
+  resetMove();
+  $("reveal-form").hidden = true;
 });
 
 $("open-settings").addEventListener("click", () => {
@@ -536,7 +670,7 @@ for (const close of document.querySelectorAll("[data-close]")) close.addEventLis
 
 $("banner-action").addEventListener("click", () => {
   closePanels();
-  openPhone();
+  bannerRun?.();
 });
 
 $("banner-close").addEventListener("click", () => {
@@ -546,12 +680,7 @@ $("banner-close").addEventListener("click", () => {
 
 $("resume-open").addEventListener("click", () => showReader(status.readerUrl + resumePath));
 
-$("sync-now").addEventListener("click", () =>
-  invoke("sync_now").catch((message) => {
-    $("banner").hidden = false;
-    $("banner-text").textContent = message;
-  }),
-);
+$("sync-now").addEventListener("click", () => invoke("sync_now").catch(say));
 
 $("lock-now").addEventListener("click", () => invoke("lock_now"));
 

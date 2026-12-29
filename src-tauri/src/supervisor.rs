@@ -2,7 +2,7 @@
 
 use std::{
     fs,
-    path::{Path, PathBuf},
+    path::Path,
     sync::atomic::Ordering,
     thread,
     time::{Duration, Instant},
@@ -13,11 +13,12 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 use crate::{
-    alerts, api, both_ready, extensions, now,
+    alerts, api, backup, both_ready, extensions, library, now,
     programs::{self, SUWAYOMI, SYNCYOMI},
     publish,
     servers::{self, Reader},
-    start_sync, sync, theme, Core, Live,
+    settings::Import,
+    start_sync, sync, theme, update, Core, Live, Request,
 };
 
 const CHAPTER_CHECK_EVERY: Duration = Duration::from_secs(5 * 60);
@@ -36,20 +37,27 @@ pub fn run(app: AppHandle, may_import: bool) {
         publish(&app);
         return;
     }
+    start_sync_server(&core, &logs);
+
+    let mut servers_checked = false;
+    while !core.closing.load(Ordering::SeqCst) {
+        run_profile(&app, &logs, &mut servers_checked);
+        let next = core.request.lock().unwrap().take();
+        match next {
+            Some(Request::Switch(id)) => leave_profile(&app, id),
+            Some(Request::Backup { to, chapters }) => back_up(&app, &logs, &to, chapters),
+            Some(Request::Update(installer)) => install(&app, &logs, &installer),
+            None => {}
+        }
+    }
+}
+
+fn start_sync_server(core: &Core, logs: &Path) {
     core.servers.lock().unwrap().start_sync_server(
         &SYNCYOMI.dir(&core.programs()),
         &core.sync_dir,
         &logs.join("syncyomi.log"),
     );
-
-    let mut servers_checked = false;
-    while !core.closing.load(Ordering::SeqCst) {
-        run_profile(&app, &logs, &mut servers_checked);
-        let next = core.switch.lock().unwrap().take();
-        if let Some(id) = next {
-            leave_profile(&app, id);
-        }
-    }
 }
 
 /// Makes sure both programs are on disk, applying updates downloaded last time.
@@ -100,13 +108,8 @@ fn prepare(app: &AppHandle, may_import: bool) -> Result<(), String> {
 }
 
 fn back_up_libraries(core: &Core) {
-    let default = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("Tachidesk"));
     for profile in core.store.get().profiles {
-        let folder = match profile.data_dir.as_str() {
-            "" => default.clone(),
-            folder => Some(folder.into()),
-        };
-        let Some(folder) = folder else { continue };
+        let folder = backup::library_dir(&profile.data_dir);
         let database = folder.join("database.mv.db");
         if database.is_file() {
             let backups = folder.join("backups");
@@ -126,6 +129,8 @@ fn run_profile(app: &AppHandle, logs: &Path, servers_checked: &mut bool) {
         *live = Live {
             sync_server: live.sync_server.clone(),
             note: live.note.take(),
+            update: live.update.take(),
+            revision: live.revision,
             opened_at: now().as_millis() as u64,
             ..Live::default()
         };
@@ -143,8 +148,9 @@ fn run_profile(app: &AppHandle, logs: &Path, servers_checked: &mut bool) {
     let mut opened = false;
     let mut configured = false;
     let mut next_check = Instant::now();
+    let mut tried = Vec::new();
 
-    while !core.closing.load(Ordering::SeqCst) && core.switch.lock().unwrap().is_none() {
+    while !core.closing.load(Ordering::SeqCst) && core.request.lock().unwrap().is_none() {
         let reader_up = servers::reader_healthy(port);
         let sync_up = servers::sync_server_healthy(&core.sync_dir);
 
@@ -164,9 +170,21 @@ fn run_profile(app: &AppHandle, logs: &Path, servers_checked: &mut bool) {
 
         if reader_up && sync_up && !opened {
             opened = true;
-            start_sync(app);
+            // waiting imports go first, they sync when done
+            if core.store.get().profile().imports.is_empty() {
+                start_sync(app);
+            }
             update_in_background(app, !*servers_checked);
             *servers_checked = true;
+        }
+
+        // one at a time, and once per opening so a bad file cannot loop
+        if opened && !core.importing.load(Ordering::SeqCst) {
+            let waiting = core.store.get().profile().imports.clone();
+            if let Some(import) = waiting.into_iter().find(|i| !tried.contains(&i.file)) {
+                tried.push(import.file.clone());
+                import_in_background(app, import);
+            }
         }
 
         // the phone just synced, so pull what it sent
@@ -237,12 +255,12 @@ fn configure(core: &Core) {
     live.phone_sync = phone;
 }
 
-/// Syncs what was read and stops Suwayomi, so `run_profile` can start it for the other library.
-fn leave_profile(app: &AppHandle, id: String) {
+/// Syncs what was read and stops Suwayomi. False if it was started outside Kakurega.
+fn stop_reader(app: &AppHandle, why: &str) -> bool {
     let core = app.state::<Core>();
     let has_key = {
         let mut live = core.live.lock().unwrap();
-        live.switching = true;
+        live.busy = Some(why.into());
         live.note = None;
         !live.sync_key.is_empty()
     };
@@ -252,9 +270,18 @@ fn leave_profile(app: &AppHandle, id: String) {
         let _ = sync::run(core.running.port, Duration::from_secs(30));
     }
     core.servers.lock().unwrap().stop_reader();
-    if servers::reader_healthy(core.running.port) {
+    let stopped = !servers::reader_healthy(core.running.port);
+    if !stopped {
         core.live.lock().unwrap().note =
-            Some("Suwayomi was started outside Kakurega. Close it to switch profiles.".into());
+            Some("Suwayomi was started outside Kakurega. Close it first.".into());
+    }
+    stopped
+}
+
+/// `run_profile` then starts Suwayomi for the other library.
+fn leave_profile(app: &AppHandle, id: String) {
+    let core = app.state::<Core>();
+    if !stop_reader(app, "Switching profiles") {
         return;
     }
     if let Err(message) = core.store.update(|s| s.active = id) {
@@ -262,7 +289,79 @@ fn leave_profile(app: &AppHandle, id: String) {
     }
 }
 
-fn update_in_background(app: &AppHandle, servers_too: bool) {
+fn back_up(app: &AppHandle, logs: &Path, to: &Path, chapters: bool) {
+    let core = app.state::<Core>();
+    if !stop_reader(app, "Making a backup") {
+        return;
+    }
+    // SyncYomi's database has to be closed too
+    core.servers.lock().unwrap().stop();
+    let done = backup::create(to, &core.store.get(), &core.sync_dir, chapters);
+    core.live.lock().unwrap().note = Some(match done {
+        Ok(()) => format!("Backup saved to {}.", to.display()),
+        Err(message) => format!("Backup failed: {message}"),
+    });
+    start_sync_server(&core, logs);
+}
+
+/// Stops everything and hands over to the installer, which reopens Kakurega.
+fn install(app: &AppHandle, logs: &Path, installer: &Path) {
+    let core = app.state::<Core>();
+    if !stop_reader(app, "Updating Kakurega") {
+        return;
+    }
+    core.servers.lock().unwrap().stop();
+    match update::install(installer) {
+        Ok(()) => {
+            core.closing.store(true, Ordering::SeqCst);
+            app.exit(0);
+        }
+        Err(message) => {
+            core.live.lock().unwrap().note = Some(message);
+            start_sync_server(&core, logs);
+        }
+    }
+}
+
+fn import_in_background(app: &AppHandle, import: Import) {
+    let app = app.clone();
+    let core = app.state::<Core>();
+    let profile = core.store.get().active;
+    core.importing.store(true, Ordering::SeqCst);
+    core.live.lock().unwrap().note = Some("Adding series to this library…".into());
+
+    thread::spawn(move || {
+        let core = app.state::<Core>();
+        let done = library::import(core.running.port, &import);
+        core.importing.store(false, Ordering::SeqCst);
+        // the profile changed under us, so it stays queued
+        if core.store.get().active != profile {
+            return;
+        }
+        let note = match done {
+            Ok(done) => {
+                let _ = core
+                    .store
+                    .update(|s| s.profile_mut().imports.retain(|i| *i != import));
+                let _ = fs::remove_file(&import.file);
+                core.live.lock().unwrap().revision += 1;
+                start_sync(&app);
+                let added = format!("Added {} series.", done.series);
+                match done.missing {
+                    0 => added,
+                    count => {
+                        format!("{added} {count} of their sources need an extension, see Sources.")
+                    }
+                }
+            }
+            Err(message) => format!("Import failed: {message} It is tried again next time."),
+        };
+        core.live.lock().unwrap().note = Some(note);
+        publish(&app);
+    });
+}
+
+fn update_in_background(app: &AppHandle, first: bool) {
     let app = app.clone();
     thread::spawn(move || {
         let core = app.state::<Core>();
@@ -274,7 +373,18 @@ fn update_in_background(app: &AppHandle, servers_too: bool) {
                 eprintln!("Extensions not updated: {message}");
             }
         }
-        if !servers_too || !preferences.auto_update {
+        if first && preferences.check_app_updates {
+            match update::newer() {
+                Ok(Some(release)) => {
+                    let version = release.version.trim_start_matches('v').to_string();
+                    core.live.lock().unwrap().update = Some(version);
+                    publish(&app);
+                }
+                Ok(None) => {}
+                Err(message) => eprintln!("{message}"),
+            }
+        }
+        if !first || !preferences.auto_update {
             return;
         }
         let running = api::graphql(port, "{ aboutServer { version } }")
@@ -313,7 +423,8 @@ fn check_chapters(app: &AppHandle) {
     let _ = core
         .store
         .update(|s| s.profile_mut().seen_chapter = Some(fresh.newest));
-    if fresh.titles.is_empty() {
+    // a notification would carry our name past the disguise
+    if settings.preferences.disguise || fresh.titles.is_empty() {
         return;
     }
 

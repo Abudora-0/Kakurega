@@ -17,6 +17,9 @@ pub struct Preferences {
     pub appearance: String,
     pub auto_update: bool,
     pub update_extensions: bool,
+    pub check_app_updates: bool,
+    /// Plain window title and icon, and no notifications.
+    pub disguise: bool,
 }
 
 impl Default for Preferences {
@@ -31,6 +34,8 @@ impl Default for Preferences {
             appearance: "paper".into(),
             auto_update: true,
             update_extensions: true,
+            check_app_updates: true,
+            disguise: false,
         }
     }
 }
@@ -51,6 +56,20 @@ pub struct Profile {
     pub theme_chosen: bool,
     pub seen_chapter: Option<i64>,
     pub library_checked_at: u64,
+    /// Asked for before this profile opens.
+    pub pin_hash: Option<String>,
+    /// Left off the list until the user asks to see hidden profiles.
+    pub hidden: bool,
+    /// Backups waiting to be added the next time this profile opens.
+    pub imports: Vec<Import>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default, PartialEq, Debug)]
+#[serde(default)]
+pub struct Import {
+    pub file: String,
+    /// Extensions the series in it need.
+    pub extensions: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -90,7 +109,18 @@ impl Settings {
                 ..Profile::default()
             });
         }
+        // a hidden library should not be what the app opens on
+        if self.profile().hidden {
+            if let Some(open) = self.profiles.iter().find(|p| !p.hidden) {
+                self.active = open.id.clone();
+            }
+        }
         self.active = self.profile().id.clone();
+    }
+
+    /// The PIN that unlocks the app right now: the open profile's own, else the app's.
+    pub fn lock_pin(&self) -> Option<&String> {
+        self.profile().pin_hash.as_ref().or(self.pin_hash.as_ref())
     }
 }
 
@@ -129,5 +159,42 @@ impl Store {
             fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }
         fs::write(&self.path, text).map_err(|e| format!("Could not save settings: {e}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn profile(id: &str) -> Profile {
+        Profile {
+            id: id.into(),
+            ..Profile::default()
+        }
+    }
+
+    #[test]
+    fn a_profile_pin_comes_before_the_app_pin() {
+        let mut settings = Settings {
+            pin_hash: Some("app".into()),
+            profiles: vec![profile("a"), profile("b")],
+            active: "a".into(),
+            ..Settings::default()
+        };
+        assert_eq!(settings.lock_pin().unwrap(), "app");
+        settings.profiles[0].pin_hash = Some("own".into());
+        assert_eq!(settings.lock_pin().unwrap(), "own");
+    }
+
+    #[test]
+    fn never_opens_on_a_hidden_profile() {
+        let mut settings = Settings {
+            profiles: vec![profile("a"), profile("b")],
+            active: "a".into(),
+            ..Settings::default()
+        };
+        settings.profiles[0].hidden = true;
+        settings.ensure_profile();
+        assert_eq!(settings.active, "b");
     }
 }

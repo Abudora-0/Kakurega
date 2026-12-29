@@ -32,9 +32,15 @@ Kakurega (隠れ家, "escondite") es una aplicación de escritorio que envuelve 
 - Tiene perfiles, cada uno con su biblioteca, sus extensiones y su clave de sincronización. Uno puede seguir a Komikku en tu teléfono y otro a TachiyomiSY.
 - Sincroniza al abrir y otra vez al cerrar. Si el teléfono lleva tiempo sin sincronizar, una línea arriba te pide tocar Sincronizar ahora.
 - Muestra dónde te quedaste, con un botón para seguir leyendo.
+- Llena un perfil desde una copia de Komikku o TachiyomiSY, y mueve series de un perfil a otro sin perder por dónde ibas.
+- Guarda todos los perfiles en un archivo y lo restaura, en este PC o en uno nuevo.
+- Cuenta los capítulos por semana y lista lo que empezaste y dejaste.
 - Enumera las extensiones desactualizadas, abandonadas o ausentes, prueba tus fuentes y te lleva a migrar una serie cuando su fuente ya no existe.
 - Tiene un aspecto de día (Paper) y otro de noche (Ink).
 - Se oculta y vuelve con Alt+Q. Puedes añadir un PIN y activar avisos de capítulos nuevos.
+- Pone un PIN propio a un perfil o lo oculta de la lista.
+- Puede disfrazarse: el título de la ventana y el icono de la barra de tareas pasan a ser un simple "Notes". El Administrador de tareas y el menú Inicio siguen diciendo Kakurega.
+- Avisa cuando hay una versión nueva y la instala cuando tú lo digas.
 
 Nada se ejecuta al iniciar Windows.
 
@@ -62,6 +68,16 @@ Windows puede preguntar si permites que SyncYomi pase el cortafuegos. Permítelo
 4. Toca Sincronizar ahora.
 
 El teléfono y el PC deben estar en la misma red Wi-Fi, con Kakurega abierto. Un PC no puede obligar a un teléfono a sincronizar; si no quieres tocar el botón, activa la sincronización automática en el teléfono.
+
+### Fuera de casa
+
+Instala [Tailscale](https://tailscale.com/download) en el PC y en el teléfono e inicia sesión con la misma cuenta. El panel Phone mostrará una segunda dirección que funciona desde cualquier sitio mientras Kakurega esté abierto. Pon esa en la app del teléfono.
+
+## Copias de seguridad y traslados
+
+La copia se hace en Setup. El archivo contiene cada perfil con su biblioteca, extensiones y clave de sincronización, y los capítulos descargados si marcas la casilla. No está cifrado, así que guárdalo en un lugar privado. Al restaurar se descomprime en carpetas nuevas, y los archivos de biblioteca que ya tenías siguen en el disco.
+
+Para mover series, abre el botón de perfil, elige las series y el perfil de destino. Salen de esta biblioteca y aparecen al abrir el otro. Para empezar desde el teléfono, haz una copia en la app del teléfono, edita un perfil e impórtala.
 
 ## Fuentes y extensiones
 

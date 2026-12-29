@@ -2,17 +2,22 @@
 
 mod alerts;
 mod api;
+mod backup;
 mod commands;
+mod disguise;
 mod extensions;
+mod library;
 mod lock;
 mod phone;
 mod programs;
 mod reading;
 mod servers;
 mod settings;
+mod stats;
 mod supervisor;
 mod sync;
 mod theme;
+mod update;
 
 use std::{
     path::PathBuf,
@@ -43,10 +48,21 @@ struct Core {
     sync_dir: PathBuf,
     servers: Mutex<Servers>,
     live: Mutex<Live>,
-    /// Profile waiting to be opened.
-    switch: Mutex<Option<String>>,
+    /// Something the supervisor has to stop the reader for.
+    request: Mutex<Option<Request>>,
     locked: AtomicBool,
     closing: AtomicBool,
+    /// Hidden profiles are listed until the next lock or hide.
+    revealed: AtomicBool,
+    importing: AtomicBool,
+    /// Our own window icons while the disguise is on.
+    icons: Mutex<Option<[isize; 2]>>,
+}
+
+enum Request {
+    Switch(String),
+    Backup { to: PathBuf, chapters: bool },
+    Update(PathBuf),
 }
 
 impl Core {
@@ -71,7 +87,12 @@ struct Live {
     note: Option<String>,
     /// When the profile in use was opened, Unix milliseconds.
     opened_at: u64,
-    switching: bool,
+    /// Why the reader is away, shown on the opening screen.
+    busy: Option<String>,
+    /// A newer Kakurega that can be installed.
+    update: Option<String>,
+    /// Goes up when series were added, so the reader reloads.
+    revision: u32,
 }
 
 #[derive(Serialize, Clone)]
@@ -80,6 +101,8 @@ struct ProfileInfo {
     id: String,
     name: String,
     phone_app: String,
+    has_pin: bool,
+    hidden: bool,
 }
 
 #[derive(Serialize, Clone)]
@@ -90,7 +113,9 @@ struct Status {
     has_sync_key: bool,
     locked: bool,
     closing: bool,
+    /// Whether locking does anything right now.
     has_pin: bool,
+    has_app_pin: bool,
     reader_url: String,
     sync_url: String,
     appearance: String,
@@ -108,7 +133,8 @@ fn snapshot(app: &AppHandle) -> Status {
         live,
         locked: core.locked.load(Ordering::SeqCst),
         closing: core.closing.load(Ordering::SeqCst),
-        has_pin: settings.pin_hash.is_some(),
+        has_pin: settings.lock_pin().is_some(),
+        has_app_pin: settings.pin_hash.is_some(),
         reader_url: format!("http://127.0.0.1:{}", core.running.port),
         sync_url: format!("http://127.0.0.1:{sync_port}"),
         appearance: settings.preferences.appearance.clone(),
@@ -116,10 +142,15 @@ fn snapshot(app: &AppHandle) -> Status {
         profiles: settings
             .profiles
             .iter()
+            .filter(|p| {
+                !p.hidden || p.id == settings.profile().id || core.revealed.load(Ordering::SeqCst)
+            })
             .map(|p| ProfileInfo {
                 id: p.id.clone(),
                 name: p.name.clone(),
                 phone_app: p.phone_app.clone(),
+                has_pin: p.pin_hash.is_some(),
+                hidden: p.hidden,
             })
             .collect(),
     }
@@ -191,10 +222,11 @@ fn close(app: &AppHandle) {
 
 fn lock_if_pin(app: &AppHandle) {
     let core = app.state::<Core>();
-    if core.store.get().pin_hash.is_some() {
+    core.revealed.store(false, Ordering::SeqCst);
+    if core.store.get().lock_pin().is_some() {
         core.locked.store(true, Ordering::SeqCst);
-        publish(app);
     }
+    publish(app);
 }
 
 fn show(app: &AppHandle) {
@@ -249,6 +281,7 @@ fn main() {
                 .build(),
         )
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             commands::status,
             commands::sync_now,
@@ -269,6 +302,16 @@ fn main() {
             commands::update_extensions,
             commands::reinstall_extension,
             commands::check_source,
+            commands::set_profile_pin,
+            commands::set_profile_hidden,
+            commands::reveal_hidden,
+            commands::series_list,
+            commands::move_series,
+            commands::import_backup,
+            commands::make_backup,
+            commands::restore_backup,
+            commands::reading_stats,
+            commands::install_update,
         ])
         .setup(|app| {
             // lets tests run against a throwaway profile
@@ -298,12 +341,15 @@ fn main() {
                 running: settings.preferences.clone(),
                 home,
                 sync_dir,
-                locked: AtomicBool::new(settings.pin_hash.is_some()),
+                locked: AtomicBool::new(settings.lock_pin().is_some()),
                 store,
                 servers: Mutex::new(Servers::default()),
                 live: Mutex::default(),
-                switch: Mutex::default(),
+                request: Mutex::default(),
                 closing: AtomicBool::new(false),
+                revealed: AtomicBool::new(false),
+                importing: AtomicBool::new(false),
+                icons: Mutex::default(),
             });
 
             // built here so the reader frame gets our script from its first load
@@ -314,6 +360,12 @@ fn main() {
 
             let handle = app.handle().clone();
             set_window_theme(&handle, &settings.preferences.appearance);
+            let icons = &handle.state::<Core>().icons;
+            disguise::apply(
+                &handle,
+                settings.preferences.disguise,
+                &mut icons.lock().unwrap(),
+            );
             if let Err(message) = register_panic_key(&handle, &settings.preferences.panic_key) {
                 eprintln!("{message}");
             }

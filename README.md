@@ -32,9 +32,15 @@ Kakurega (隠れ家, "hideout") is a desktop wrapper for [Suwayomi](https://gith
 - Keeps profiles, each with its own library, extensions and sync key. One can follow Komikku on your phone and another TachiyomiSY.
 - Syncs when you open it and again when you close it. If your phone hasn't synced lately, a line at the top asks you to tap Sync now.
 - Shows where you stopped, with a Continue reading button.
+- Fills a profile from a Komikku or TachiyomiSY backup file, and moves series from one profile to another with your place kept.
+- Backs up every profile to one file and restores it, on this PC or a new one.
+- Counts chapters a week and lists what you started and left.
 - Lists outdated, abandoned and missing extensions, tests your sources, and takes you to move a series when its source is gone.
 - Has a day look (Paper) and a night look (Ink).
 - Hides and returns with Alt+Q. You can add a PIN and turn on new chapter notifications.
+- Gives a profile its own PIN, or hides it from the list.
+- Can disguise itself: the window title and taskbar icon become a plain "Notes". Task Manager and the Start menu still say Kakurega.
+- Tells you when a new version is out and installs it when you say so.
 
 Nothing runs when Windows starts.
 
@@ -62,6 +68,16 @@ Windows may ask whether to let SyncYomi through the firewall. Allow it on privat
 4. Tap Sync now.
 
 The phone and the PC need to be on the same Wi-Fi with Kakurega open. A PC can't make a phone sync, so turn on automatic sync in the phone app if you don't want to tap.
+
+### Away from home
+
+Install [Tailscale](https://tailscale.com/download) on the PC and the phone and sign in to both with the same account. The Phone panel then shows a second address that works from anywhere while Kakurega is open. Put that one in the phone app.
+
+## Backups and moving
+
+Back up is under Setup. The file holds every profile with its library, extensions and sync key, and downloaded chapters if you tick the box. It isn't encrypted, so keep it somewhere private. Restoring unpacks into new folders, so the library files you already have stay on disk.
+
+To move series, open the profile button, choose the series and the profile they go to. They leave this library and appear when you open the other one. To start from your phone instead, make a backup in the phone app, then edit a profile and import it.
 
 ## Sources and extensions
 

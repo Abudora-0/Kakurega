@@ -36,10 +36,10 @@ pub const SYNCYOMI: Program = Program {
     marker: "syncyomi.exe",
 };
 
-struct Release {
-    version: String,
-    url: String,
-    sha256: Option<String>,
+pub struct Release {
+    pub version: String,
+    pub url: String,
+    pub sha256: Option<String>,
 }
 
 impl Program {
@@ -75,7 +75,7 @@ impl Program {
 
     /// First install. `progress` gets the percentage downloaded.
     pub fn install(&self, root: &Path, progress: impl FnMut(u64)) -> Result<(), String> {
-        let release = self.latest()?;
+        let release = latest_release(self.repo, self.asset, self.name)?;
         self.download(root, &release, progress)?;
         self.promote(root)
     }
@@ -98,7 +98,7 @@ impl Program {
     pub fn update(&self, root: &Path, running: Option<String>) -> Result<bool, String> {
         let file = self.dir(root).join("version.txt");
         let current = fs::read_to_string(&file).ok().or(running);
-        let release = self.latest()?;
+        let release = latest_release(self.repo, self.asset, self.name)?;
         if current.as_deref() == Some(release.version.as_str()) {
             let _ = fs::write(&file, &release.version);
             return Ok(false);
@@ -108,34 +108,6 @@ impl Program {
             self.download(root, &release, |_| {})?;
         }
         Ok(true)
-    }
-
-    fn latest(&self) -> Result<Release, String> {
-        let url = format!("https://api.github.com/repos/{}/releases/latest", self.repo);
-        let release: Value = agent()
-            .get(&url)
-            .header("User-Agent", "Kakurega")
-            .call()
-            .and_then(|mut response| response.body_mut().read_json())
-            .map_err(|e| format!("Could not ask GitHub about {}: {e}", self.name))?;
-
-        let asset = release["assets"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(|a| a["name"].as_str().is_some_and(|n| n.ends_with(self.asset)));
-        let version = release["tag_name"].as_str();
-        let url = asset.and_then(|a| a["browser_download_url"].as_str());
-        let (Some(version), Some(url)) = (version, url) else {
-            return Err(format!("No Windows download found for {}.", self.name));
-        };
-        Ok(Release {
-            version: version.into(),
-            url: url.into(),
-            sha256: asset
-                .and_then(|a| a["digest"].as_str()?.strip_prefix("sha256:"))
-                .map(str::to_string),
-        })
     }
 
     fn staging(&self, root: &Path) -> Result<PathBuf, String> {
@@ -150,58 +122,97 @@ impl Program {
         &self,
         root: &Path,
         release: &Release,
-        mut progress: impl FnMut(u64),
+        progress: impl FnMut(u64),
     ) -> Result<(), String> {
         let staging = self.staging(root)?;
         let archive = root.join(format!("{}.zip", self.folder));
-
-        let response = agent()
-            .get(&release.url)
-            .header("User-Agent", "Kakurega")
-            .call()
-            .map_err(|e| format!("Could not download {}: {e}", self.name))?;
-        let total: u64 = response
-            .headers()
-            .get("content-length")
-            .and_then(|v| v.to_str().ok()?.parse().ok())
-            .unwrap_or(0);
-        let mut reader = response.into_body().into_reader();
-        let mut file = File::create(&archive).map_err(text)?;
-        let mut hasher = Sha256::new();
-        let mut buffer = vec![0; 1 << 16];
-        let mut done = 0;
-        let mut shown = u64::MAX;
-        loop {
-            let count = reader.read(&mut buffer).map_err(text)?;
-            if count == 0 {
-                break;
-            }
-            file.write_all(&buffer[..count]).map_err(text)?;
-            hasher.update(&buffer[..count]);
-            done += count as u64;
-            let percent = (done * 100).checked_div(total).unwrap_or(0);
-            if percent != shown {
-                shown = percent;
-                progress(percent);
-            }
-        }
-        drop(file);
-
-        let digest: String = hasher
-            .finalize()
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
-        if release.sha256.as_ref().is_some_and(|want| *want != digest) {
-            let _ = fs::remove_file(&archive);
-            return Err(format!("The {} download was damaged.", self.name));
-        }
+        fetch(release, &archive, self.name, progress)?;
 
         unpack(&archive, &staging, self.marker)?;
         let _ = fs::remove_file(&archive);
         fs::write(staging.join("version.txt"), &release.version).map_err(text)?;
         fs::rename(staging, self.pending(root)).map_err(text)
     }
+}
+
+/// The newest release of a GitHub repository and its download ending in `asset`.
+pub fn latest_release(repo: &str, asset: &str, name: &str) -> Result<Release, String> {
+    let url = format!("https://api.github.com/repos/{repo}/releases/latest");
+    let release: Value = agent()
+        .get(&url)
+        .header("User-Agent", "Kakurega")
+        .call()
+        .and_then(|mut response| response.body_mut().read_json())
+        .map_err(|e| format!("Could not ask GitHub about {name}: {e}"))?;
+
+    let found = release["assets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|a| a["name"].as_str().is_some_and(|n| n.ends_with(asset)));
+    let version = release["tag_name"].as_str();
+    let url = found.and_then(|a| a["browser_download_url"].as_str());
+    let (Some(version), Some(url)) = (version, url) else {
+        return Err(format!("No Windows download found for {name}."));
+    };
+    Ok(Release {
+        version: version.into(),
+        url: url.into(),
+        sha256: found
+            .and_then(|a| a["digest"].as_str()?.strip_prefix("sha256:"))
+            .map(str::to_string),
+    })
+}
+
+/// Downloads a release to `to` and checks it against the digest GitHub lists.
+pub fn fetch(
+    release: &Release,
+    to: &Path,
+    name: &str,
+    mut progress: impl FnMut(u64),
+) -> Result<(), String> {
+    let response = agent()
+        .get(&release.url)
+        .header("User-Agent", "Kakurega")
+        .call()
+        .map_err(|e| format!("Could not download {name}: {e}"))?;
+    let total: u64 = response
+        .headers()
+        .get("content-length")
+        .and_then(|v| v.to_str().ok()?.parse().ok())
+        .unwrap_or(0);
+    let mut reader = response.into_body().into_reader();
+    let mut file = File::create(to).map_err(text)?;
+    let mut hasher = Sha256::new();
+    let mut buffer = vec![0; 1 << 16];
+    let mut done = 0;
+    let mut shown = u64::MAX;
+    loop {
+        let count = reader.read(&mut buffer).map_err(text)?;
+        if count == 0 {
+            break;
+        }
+        file.write_all(&buffer[..count]).map_err(text)?;
+        hasher.update(&buffer[..count]);
+        done += count as u64;
+        let percent = (done * 100).checked_div(total).unwrap_or(0);
+        if percent != shown {
+            shown = percent;
+            progress(percent);
+        }
+    }
+    drop(file);
+
+    let digest: String = hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    if release.sha256.as_ref().is_some_and(|want| *want != digest) {
+        let _ = fs::remove_file(to);
+        return Err(format!("The {name} download was damaged."));
+    }
+    Ok(())
 }
 
 /// Extracts the folder inside the zip that holds `marker`, skipping the unused desktop shell.

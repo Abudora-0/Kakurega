@@ -32,9 +32,15 @@ Kakurega (隠れ家, "esconderijo") é um aplicativo de desktop que envolve o [S
 - Tem perfis, cada um com sua biblioteca, extensões e chave de sincronização. Um pode acompanhar o Komikku no celular e outro o TachiyomiSY.
 - Sincroniza ao abrir e de novo ao fechar. Se o celular não sincroniza há um tempo, uma linha no topo pede para tocar em Sincronizar agora.
 - Mostra onde você parou, com um botão para continuar lendo.
+- Preenche um perfil a partir de um backup do Komikku ou do TachiyomiSY, e move séries de um perfil para outro sem perder onde você parou.
+- Faz backup de todos os perfis em um arquivo e restaura, neste PC ou em um novo.
+- Conta os capítulos por semana e lista o que você começou e largou.
 - Lista extensões desatualizadas, abandonadas ou ausentes, testa suas fontes e leva você a migrar uma série quando a fonte some.
 - Tem um visual de dia (Paper) e um de noite (Ink).
 - Esconde e volta com Alt+Q. Dá para criar um PIN e ligar avisos de capítulos novos.
+- Dá um PIN próprio a um perfil ou o esconde da lista.
+- Pode se disfarçar: o título da janela e o ícone da barra de tarefas viram um simples "Notes". O Gerenciador de Tarefas e o menu Iniciar continuam mostrando Kakurega.
+- Avisa quando sai uma versão nova e instala quando você mandar.
 
 Nada é executado quando o Windows inicia.
 
@@ -62,6 +68,16 @@ O Windows pode perguntar se o SyncYomi pode passar pelo firewall. Permita em red
 4. Toque em Sincronizar agora.
 
 O celular e o PC precisam estar no mesmo Wi-Fi, com o Kakurega aberto. Um PC não consegue forçar o celular a sincronizar; se não quiser tocar no botão, ligue a sincronização automática no celular.
+
+### Fora de casa
+
+Instale o [Tailscale](https://tailscale.com/download) no PC e no celular e entre com a mesma conta nos dois. O painel Phone passa a mostrar um segundo endereço que funciona de qualquer lugar enquanto o Kakurega estiver aberto. Use esse no app do celular.
+
+## Backup e mudanças
+
+O backup fica em Setup. O arquivo guarda cada perfil com biblioteca, extensões e chave de sincronização, e os capítulos baixados se você marcar a caixa. Ele não é criptografado, então guarde em um lugar privado. A restauração descompacta em pastas novas, e os arquivos de biblioteca que você já tinha continuam no disco.
+
+Para mover séries, abra o botão de perfil, escolha as séries e o perfil de destino. Elas saem desta biblioteca e aparecem quando você abrir o outro. Para começar pelo celular, faça um backup no app do celular, edite um perfil e importe.
 
 ## Fontes e extensões
 
